@@ -18,6 +18,15 @@ Görüntü işleme hattı yalnızca derste işlenen yöntemleri kullanır: gri t
 koşullu gama, Canny ile kırıntı seçimi, `cv2.matchTemplate` (`TM_CCOEFF_NORMED`) ile 7 açı x 5 ölçek arama,
 iki tepe karşılaştırmasıyla belirsizlik kontrolü.
 
+## Kullanım senaryosu
+
+Deprem gibi bir afetten sonra döner kanatlı bir İHA, hasar tespiti için yerleşim alanı ve yollar üzerinde önceden
+planlanmış bir keşif uçuşu yapar. Görev sırasında GPS sinyali karıştırılır ya da kesilir. İHA görevi bırakır ve
+gittiği yoldan, yalnızca aşağı bakan kamerasıyla, operatörün bulunduğu kalkış noktasına döner ve 5 m'ye alçalır.
+Ayırt edici özelliği olmayan bir alanın (ör. düz çim) üstündeyse yanlış yere gitmez; yerinde bekler ve "kayıp" bildirir.
+
+Bu proje yalnızca dönüşün görüntü işlemesini kapsar. Hasar tespitinin kendisi (görüntülerin incelenmesi) kapsam dışıdır.
+
 ## Simülasyon düzeneği
 
 * Ortam: **Gazebo Harmonic** (gz-sim 8). PX4/ArduPilot kullanılmaz; konu uçuş kontrolü değil görüntü işlemedir.
