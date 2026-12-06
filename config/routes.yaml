@@ -1,0 +1,64 @@
+# GPS'siz eve dönüş - rotalar (H1)
+#
+# Koordinatlar dünya çerçevesindedir: x = doğu, y = kuzey (metre), dünya merkezi (0, 0).
+# Bu koordinatları YALNIZCA iki yer kullanır:
+#   * run_outbound.py: gidişte script'in (uçuş kontrolcüsü yerine) izleyeceği önceden belirlenmiş rota
+#   * evaluate.py    : başarı ölçümü (eve uzaklık)
+# Dönüşte (run_return.py) rota ve konum BİLİNMEZ; hareket yalnızca görüntüden gelen yön okuyla yapılır.
+#
+# Kurallar:
+#   * Eşikler yalnızca "ayar" rotasında ayarlanır; test rotaları ayar için kullanılmaz.
+#   * Her rota 4. haftada farklı rastgele tohumla 5 kez koşulur (seeds).
+#   * Kamera görüş alanı dünya dışına taşmamalı: 30 m'de zemin izi 50.4 m x 37.8 m,
+#     tüm dönüm noktaları |x|, |y| <= 175 m (400 m dünyada kenardan 25 m pay).
+
+world:
+  name: test_world
+  size_m: [400.0, 400.0]       # x: -200..200, y: -200..200
+  margin_m: 25.0               # 30 m'de görüş alanının yarı genişliği (~25.2 m)
+  flat_grass:                  # sınır rotası için tek tip çim alanı
+    center: [-40.0, 100.0]
+    size_m: [60.0, 60.0]
+
+home:                          # kalkış noktası (K0): bina köşesi / yol yakını
+  x: 24.0
+  y: -48.0
+  takeoff_alt_m: 5.0           # dikey zincir 5 m'den başlar
+  cruise_alt_m: 30.0           # seyir irtifası
+  yaw_deg: 90.0                # burun kuzeye; gidiş ve dönüş boyunca burun döndürülmez
+
+seeds: [11, 22, 33, 44, 55]    # 4. hafta: her rota için 5 koşu
+
+routes:
+  ayar:
+    purpose: "Eşik ayarı (yalnızca burada). Kavşak, kuzey yolu ve kuzeydoğu yerleşimi."
+    waypoints: [[24.0, -48.0], [96.0, -30.0], [96.0, 80.0], [150.0, 130.0]]
+
+  test_yerlesim:
+    purpose: "Test 1 - yerleşim alanı (ana yolun güneyindeki ev ve iş yerleri)."
+    waypoints: [[24.0, -48.0], [-30.0, -75.0], [-110.0, -90.0], [-160.0, -60.0]]
+
+  test_yol:
+    purpose: "Test 2 - yol boyu (kavşaktan güneye giden yol)."
+    waypoints: [[24.0, -48.0], [96.0, -45.0], [98.0, -170.0]]
+
+  test_karisik:
+    purpose: "Test 3 - karışık alan (çayır, sürülmüş tarla, patika, ağaçlık, sera)."
+    waypoints: [[24.0, -48.0], [0.0, 10.0], [-90.0, 40.0], [-150.0, 120.0]]
+
+  test_isik:
+    purpose: "Test 4 - batı ana yolu; dönüşten ÖNCE güneş açısı değiştirilir ve ortam ışığı azaltılır."
+    waypoints: [[24.0, -48.0], [-50.0, -40.0], [-150.0, -30.0], [-170.0, 40.0]]
+    lighting_before_return:
+      # sim_bridge.set_lighting(...) ile çalışma sırasında uygulanır:
+      sun_direction: [0.75, -0.25, -0.45]   # normal: [-0.35, 0.45, -0.82]; alçak güneş, batıdan
+      sun_diffuse: 0.45                     # normal: 0.85
+      sun_specular: 0.10                    # normal: 0.20
+      # Gazebo Harmonic'te sahne ortam ışığı çalışma sırasında değiştirilemez; dönüş,
+      # tools/make_light_variant.py ile üretilen dünya ile yeniden başlatılarak yapılır:
+      scene_ambient: 0.25                   # normal: 0.45
+
+  sinir_cim:
+    purpose: "Sınır rotası - düz çim bölgesinde biter; sistemin 'kayıp' demesi beklenir."
+    waypoints: [[24.0, -48.0], [20.0, 30.0], [-40.0, 70.0], [-40.0, 100.0]]
+    expected: "kayıp"

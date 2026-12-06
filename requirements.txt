@@ -1,0 +1,9 @@
+# pip ile kurulanlar
+numpy>=1.26
+opencv-python>=4.9
+pyyaml>=6.0
+# yalnızca tools/make_evidence.py (rapor şekilleri) için
+matplotlib>=3.8
+# Gazebo Python bağlantıları pip ile değil, apt ile kurulur (Ubuntu 24.04, Gazebo Harmonic):
+#   sudo apt install python3-gz-transport13 python3-gz-msgs10
+# Sanal ortam kullanılıyorsa bunları görebilmesi için:  python3 -m venv --system-site-packages .venv
