@@ -1,0 +1,29 @@
+Yazı tipi: Arial
+
+[Kamera]
+çözünürlük: 640x480
+yatay görüş açısı: 80.0 derece (1.396 rad)
+dikey görüş açısı: 64.4 derece
+30 m'de zemin genişliği (hesap): 50.35 m x 37.76 m, 7.87 cm/piksel
+
+[Dünya]
+boyut: 400 m x 400 m, ortofoto 4000x4000 piksel, 10 cm/piksel
+
+[Rotalar]
+ayar           uzunluk  257.8 m, 3 bölüm, |x|,|y| <= 175 m: evet
+test_yerlesim  uzunluk  200.1 m, 3 bölüm, |x|,|y| <= 175 m: evet
+test_yol       uzunluk  197.1 m, 2 bölüm, |x|,|y| <= 175 m: evet
+test_karisik   uzunluk  257.6 m, 3 bölüm, |x|,|y| <= 175 m: evet
+test_isik      uzunluk  247.7 m, 3 bölüm, |x|,|y| <= 175 m: evet
+sinir_cim      uzunluk  180.2 m, 3 bölüm, |x|,|y| <= 175 m: evet
+
+[Şekil 2 - 30 m ölçek doğrulaması]
+kare: 640x480, irtifa 30 m, konum (x=24.0, y=-48.0), burun kuzey
+ortofotoyla çok ölçekli NCC (puan 0.985): 7.85 cm/piksel, zemin genişliği 50.24 m
+
+[Şekil 3 - ardışık kareler]
+toplam kare: 75, gösterilen: [0, 10, 20, 30]
+kare 0 -> 10: görüntü kayması dx=-124, dy=+31 piksel (NCC 0.996), örtüşen alan ~%75
+kare 10 -> 20: görüntü kayması dx=-124, dy=+31 piksel (NCC 0.993), örtüşen alan ~%75
+kare 20 -> 30: görüntü kayması dx=-124, dy=+31 piksel (NCC 0.991), örtüşen alan ~%75
+ardışık (1 adım) kareler: ortalama kayma 12.4 piksel, en düşük NCC 0.990
