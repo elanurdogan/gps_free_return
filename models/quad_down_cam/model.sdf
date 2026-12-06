@@ -3,8 +3,9 @@
   Basit quadcopter görünümü + tam aşağı bakan RGB kamera.
   Model kinematiktir: Python scripti (sim_bridge.py) /world/<w>/set_pose ile taşır.
   Gövde linkinde yerçekimi kapalıdır ve çarpışma geometrisi yoktur; model düşmez.
-  Görsellerin gölge düşürmesi kapalıdır: modelin kendi gölgesi her karede aynı yerde
-  görünen, zeminle ilgisiz bir ayrıntı olurdu.
+  Modelin gölgesi gerçekte olduğu gibi zemine düşer. Gölge görüntüde zeminle birlikte kaymaz;
+  Varsayılan güneşte her irtifada karenin sol üstünde (~x=155, y=30 piksel) görünür; boyutu
+  30 m'de ~10 piksel, 5 m'de ~55 pikseldir.
 
   Kamera: 640x480, yatay görüş açısı 80 derece (1.396 rad), 15 Hz, RGB (R8G8B8).
   Kamera, X ekseni aşağı bakacak şekilde (pitch = +90 derece) gövdeye sabitlenmiştir.
@@ -26,7 +27,6 @@
 
       <!-- Gövde -->
       <visual name="body">
-        <cast_shadows>false</cast_shadows>
         <geometry><box><size>0.30 0.20 0.10</size></box></geometry>
         <material>
           <ambient>0.15 0.15 0.15 1</ambient>
@@ -35,7 +35,6 @@
       </visual>
       <!-- Burun işareti (kırmızı): +x yönü -->
       <visual name="nose">
-        <cast_shadows>false</cast_shadows>
         <pose>0.17 0 0 0 0 0</pose>
         <geometry><box><size>0.04 0.06 0.04</size></box></geometry>
         <material>
@@ -46,13 +45,11 @@
 
       <!-- Dört kol (X düzeni) -->
       <visual name="arm_1">
-        <cast_shadows>false</cast_shadows>
         <pose>0 0 0.02 0 0 0.7854</pose>
         <geometry><box><size>0.70 0.03 0.02</size></box></geometry>
         <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
       </visual>
       <visual name="arm_2">
-        <cast_shadows>false</cast_shadows>
         <pose>0 0 0.02 0 0 -0.7854</pose>
         <geometry><box><size>0.70 0.03 0.02</size></box></geometry>
         <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
@@ -60,25 +57,21 @@
 
       <!-- Pervaneler (ince diskler) -->
       <visual name="rotor_fl">
-        <cast_shadows>false</cast_shadows>
         <pose>0.247 0.247 0.04 0 0 0</pose>
         <geometry><cylinder><radius>0.12</radius><length>0.005</length></cylinder></geometry>
         <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
       </visual>
       <visual name="rotor_fr">
-        <cast_shadows>false</cast_shadows>
         <pose>0.247 -0.247 0.04 0 0 0</pose>
         <geometry><cylinder><radius>0.12</radius><length>0.005</length></cylinder></geometry>
         <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
       </visual>
       <visual name="rotor_bl">
-        <cast_shadows>false</cast_shadows>
         <pose>-0.247 0.247 0.04 0 0 0</pose>
         <geometry><cylinder><radius>0.12</radius><length>0.005</length></cylinder></geometry>
         <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
       </visual>
       <visual name="rotor_br">
-        <cast_shadows>false</cast_shadows>
         <pose>-0.247 -0.247 0.04 0 0 0</pose>
         <geometry><cylinder><radius>0.12</radius><length>0.005</length></cylinder></geometry>
         <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>

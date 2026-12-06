@@ -44,7 +44,12 @@ Kaynaklar ve lisanslar: [`ATTRIBUTION.md`](ATTRIBUTION.md).
 ### Quadcopter modeli (`models/quad_down_cam/`)
 
 * Gövde + dört kol + pervane diskleri; fizik ayrıntısı yok. Gövde linkinde `<gravity>false</gravity>`, çarpışma geometrisi
-  yok; model yalnızca `set_pose` ile taşınır ve düşmez. Modelin gölge düşürmesi kapalıdır.
+  yok; model yalnızca `set_pose` ile taşınır ve düşmez.
+* Modelin gölgesi gerçekte olduğu gibi zemine düşer. Gölge görüntüde zeminle birlikte kaymadığı için kırıntı seçimini
+  ve eşleştirmeyi etkileyebilir. Varsayılan güneşte (yükseklik ≈55°) gölge İHA'nın altından irtifanın ≈0,7 katı
+  uzağa düşer (30 m'de ≈21 m). Bu uzaklık da piksel boyutu da irtifayla orantılı olduğu için gölge her irtifada
+  karenin aynı yerinde, sol üstte (≈x=155, y=30 piksel) görünür; boyutu 30 m'de ≈10, 5 m'de ≈55 pikseldir.
+  Merkezi pencerenin dışındadır. test_isik'teki alçak güneşte (≈30°) gölge karenin dışında kalır.
 * **Aşağı bakan kamera:** 640 x 480, yatay görüş açısı 80° (1,396 rad), 15 Hz, RGB, konu `/quad/down_camera`.
   Görüntünün üstü gövdenin burnunu gösterir. Varsayılan burun yönü kuzeydir (yaw = 90°).
 * 30 m'de zemin izi: hesap 50,35 m x 37,76 m (7,87 cm/piksel); Gazebo karesinde ortofotoyla ölçülen 50,24 m (7,85 cm/piksel).
