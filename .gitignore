@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+data/
+worlds/test_world_isik.sdf
+docs/evidence/overview_raw.png

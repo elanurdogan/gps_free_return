@@ -1,0 +1,215 @@
+<?xml version="1.0"?>
+<!--
+  GPS'siz eve dönüş projesi - test dünyası (Gazebo Harmonic, SDF 1.9)
+
+  Koordinat sistemi: x = doğu, y = kuzey, z = yukarı (metre). Dünya merkezi (0, 0),
+  ortofoto kesitinin merkezidir; zemin 400 m x 400 m'dir (x, y in [-200, 200]).
+
+  Zemin: swisstopo SWISSIMAGE 10 cm (2024), karo 2582-1198, kesit
+         LV95 E 2582450-2582850, N 1198600-1199000 (4000 x 4000 piksel, 1 piksel = 10 cm).
+         Ortofoto: (c) swisstopo, SWISSIMAGE 10 cm. Ayrıntı: ATTRIBUTION.md
+
+  Işık: "sun" adlı yönlü ışık. 4. test rotası (test_isik) için güneş yönü ve şiddeti
+        çalışma sırasında sim_bridge.set_lighting() ile değiştirilir; ortam ışığı
+        <scene><ambient> içindedir (ayrıntı: README.md, "Işık ayarı").
+
+  Not: "overview_camera_figure_only" modeli YALNIZCA rapor şekli (Şekil 1) içindir.
+       Projedeki görüntü işleme kodu bu kamerayı asla kullanmaz.
+-->
+<sdf version="1.9">
+  <world name="test_world">
+
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <gravity>0 0 -9.8</gravity>
+
+    <scene>
+      <ambient>0.45 0.45 0.45 1</ambient>
+      <background>0.75 0.85 0.95 1</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+    </scene>
+
+    <!-- Normal güneş ışığı (öğleden önce, güneydoğudan) -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 300 0 0 0</pose>
+      <diffuse>0.85 0.85 0.82 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <intensity>1.0</intensity>
+      <direction>-0.35 0.45 -0.82</direction>
+    </light>
+
+    <!-- ============ Zemin: SWISSIMAGE 10 cm ortofoto, 400 m x 400 m ============ -->
+    <model name="orthophoto_ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>400 400</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <cast_shadows>false</cast_shadows>
+          <geometry><plane><normal>0 0 1</normal><size>400 400</size></plane></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0 0 0 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>../media/orthophoto.jpg</albedo_map>
+                <metalness>0.0</metalness>
+                <roughness>1.0</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ Düz çim bölgesi (sınır rotası): 60 m x 60 m, merkez (-40, 100) ============ -->
+    <model name="flat_grass_area">
+      <static>true</static>
+      <pose>-40 100 0.03 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <cast_shadows>false</cast_shadows>
+          <geometry><plane><normal>0 0 1</normal><size>60 60</size></plane></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0 0 0 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>../media/flat_grass.png</albedo_map>
+                <metalness>0.0</metalness>
+                <roughness>1.0</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ Binalar (Gazebo Fuel House 1/2, CC0; malzemesi PBR yapılmış yerel kopya: models/house_*_pbr). Yükseklikler: House 1 = 7.69 m, House 2 = 7.23 m ============ -->
+    <!-- Ortofotodaki gerçek binaların üstüne değil, boş tarla/çayır alanlarına yerleştirildi. -->
+    <include>
+      <name>building_1</name>
+      <uri>model://house_1_pbr</uri>
+      <pose>-120 -8 0 0 0 0.10</pose>
+    </include>
+    <include>
+      <name>building_2</name>
+      <uri>model://house_2_pbr</uri>
+      <pose>150 -32 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>building_3</name>
+      <uri>model://house_2_pbr</uri>
+      <pose>122 -106 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>building_4</name>
+      <uri>model://house_1_pbr</uri>
+      <pose>-100 132 0 0 0 0.35</pose>
+    </include>
+
+    <!-- ============ Araçlar (Gazebo Fuel, CC0) ============ -->
+    <include>
+      <name>car_hatchback</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback</uri>
+      <pose>40 -23 0 0 0 0.30</pose>
+    </include>
+    <include>
+      <name>car_suv</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
+      <pose>94 -64 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <name>car_pickup</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pickup</uri>
+      <pose>-150 -27 0 0 0 0.05</pose>
+    </include>
+    <include>
+      <name>car_hatchback_blue</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback blue</uri>
+      <pose>86 60 0 0 0 1.35</pose>
+    </include>
+    <include>
+      <name>car_hatchback_red</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback red</uri>
+      <pose>-100 -36 0 0 0 0.12</pose>
+    </include>
+
+    <!-- ============ Ağaçlar (Gazebo Fuel, CC0). Oak tree = 6.6 m, Pine Tree = 5.1 m ============ -->
+    <include>
+      <name>tree_oak_1</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <pose>60 40 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>tree_oak_2</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <pose>-160 -160 0 0 0 1.0</pose>
+    </include>
+    <include>
+      <name>tree_pine_1</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <pose>20 -140 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>tree_pine_2</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <pose>30 -128 0 0 0 0</pose>
+    </include>
+    <include>
+      <name>tree_pine_3</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pine Tree</uri>
+      <pose>130 -160 0 0 0 0</pose>
+    </include>
+
+    <!-- ============ Aşağı bakan kameralı quadcopter (kinematik) ============ -->
+    <!-- Başlangıç: ev noktası, 5 m, burun kuzeye (yaw = 90 derece). -->
+    <include>
+      <name>quad</name>
+      <uri>model://quad_down_cam</uri>
+      <pose>24 -48 5 0 0 1.5707963</pose>
+    </include>
+
+    <!-- ============ YALNIZCA Şekil 1 için: 350 m'den aşağı bakan genel görünüm kamerası ============ -->
+    <!-- Görüntü işleme kodu bu kamerayı KULLANMAZ. Abone olunmadığı sürece görüntü üretmez. -->
+    <model name="overview_camera_figure_only">
+      <static>true</static>
+      <pose>0 0 350 0 1.5707963 1.5707963</pose>
+      <link name="link">
+        <sensor name="overview_camera" type="camera">
+          <always_on>true</always_on>
+          <update_rate>1</update_rate>
+          <topic>/figure_only/overview_camera</topic>
+          <camera name="overview_camera">
+            <horizontal_fov>1.15</horizontal_fov>
+            <image>
+              <width>1600</width>
+              <height>1600</height>
+              <format>R8G8B8</format>
+            </image>
+            <clip>
+              <near>1</near>
+              <far>1000</far>
+            </clip>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+
+  </world>
+</sdf>

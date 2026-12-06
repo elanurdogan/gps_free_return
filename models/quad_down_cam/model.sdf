@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<!--
+  Basit quadcopter görünümü + tam aşağı bakan RGB kamera.
+  Model kinematiktir: Python scripti (sim_bridge.py) /world/<w>/set_pose ile taşır.
+  Gövde linkinde yerçekimi kapalıdır ve çarpışma geometrisi yoktur; model düşmez.
+  Görsellerin gölge düşürmesi kapalıdır: modelin kendi gölgesi her karede aynı yerde
+  görünen, zeminle ilgisiz bir ayrıntı olurdu.
+
+  Kamera: 640x480, yatay görüş açısı 80 derece (1.396 rad), 15 Hz, RGB (R8G8B8).
+  Kamera, X ekseni aşağı bakacak şekilde (pitch = +90 derece) gövdeye sabitlenmiştir.
+  Görüntünün üst kenarı gövdenin burun yönünü (+x), sağ kenarı gövdenin sağını gösterir.
+  30 m'de zeminde görülen genişlik: 2 * 30 * tan(40 derece) = 50.35 m  (~7.9 cm/piksel).
+-->
+<sdf version="1.9">
+  <model name="quad_down_cam">
+    <static>false</static>
+    <link name="base_link">
+      <gravity>false</gravity>
+      <inertial>
+        <mass>1.5</mass>
+        <inertia>
+          <ixx>0.03</ixx><iyy>0.03</iyy><izz>0.05</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+
+      <!-- Gövde -->
+      <visual name="body">
+        <cast_shadows>false</cast_shadows>
+        <geometry><box><size>0.30 0.20 0.10</size></box></geometry>
+        <material>
+          <ambient>0.15 0.15 0.15 1</ambient>
+          <diffuse>0.20 0.20 0.20 1</diffuse>
+        </material>
+      </visual>
+      <!-- Burun işareti (kırmızı): +x yönü -->
+      <visual name="nose">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.17 0 0 0 0 0</pose>
+        <geometry><box><size>0.04 0.06 0.04</size></box></geometry>
+        <material>
+          <ambient>0.7 0.1 0.1 1</ambient>
+          <diffuse>0.8 0.1 0.1 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- Dört kol (X düzeni) -->
+      <visual name="arm_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.02 0 0 0.7854</pose>
+        <geometry><box><size>0.70 0.03 0.02</size></box></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+      <visual name="arm_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.02 0 0 -0.7854</pose>
+        <geometry><box><size>0.70 0.03 0.02</size></box></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+
+      <!-- Pervaneler (ince diskler) -->
+      <visual name="rotor_fl">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.247 0.247 0.04 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.005</length></cylinder></geometry>
+        <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
+      </visual>
+      <visual name="rotor_fr">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.247 -0.247 0.04 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.005</length></cylinder></geometry>
+        <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
+      </visual>
+      <visual name="rotor_bl">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.247 0.247 0.04 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.005</length></cylinder></geometry>
+        <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
+      </visual>
+      <visual name="rotor_br">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.247 -0.247 0.04 0 0 0</pose>
+        <geometry><cylinder><radius>0.12</radius><length>0.005</length></cylinder></geometry>
+        <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
+      </visual>
+
+      <!-- Aşağı bakan kamera: gövdenin altında, X ekseni -z yönünde -->
+      <sensor name="down_camera" type="camera">
+        <pose>0 0 -0.08 0 1.5707963 0</pose>
+        <always_on>true</always_on>
+        <update_rate>15</update_rate>
+        <visualize>false</visualize>
+        <topic>/quad/down_camera</topic>
+        <camera name="down_camera">
+          <horizontal_fov>1.3962634</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>500</far>
+          </clip>
+        </camera>
+      </sensor>
+    </link>
+  </model>
+</sdf>
