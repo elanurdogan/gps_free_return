@@ -25,6 +25,16 @@ planlanmış bir keşif uçuşu yapar. Görev sırasında GPS sinyali karıştı
 gittiği yoldan, yalnızca aşağı bakan kamerasıyla, operatörün bulunduğu kalkış noktasına döner ve 5 m'ye alçalır.
 Ayırt edici özelliği olmayan bir alanın (ör. düz çim) üstündeyse yanlış yere gitmez; yerinde bekler ve "kayıp" bildirir.
 
+**Neden gerekli?** Bugün yaygın uçuş yazılımlarında GPS ya da konum kestirimi kaybedildiğinde İHA çoğunlukla bulunduğu
+yere iner (failsafe iniş) ya da rüzgârla sürüklenir; araç bilinmeyen, belki ulaşılamayan bir yere iner ya da kaybolur.
+Bu proje bunun yerine İHA'nın gittiği yoldan, yalnızca görüntüyle kalkış noktasına dönmesini hedefler.
+
+**Varsayımlar:**
+* GPS kaybını algılamak bu projenin işi değildir; kayıp uçuş kontrolcüsü tarafından bildirilmiş kabul edilir
+  (simülasyonda bu olayı script verir).
+* Görev boyunca burun yönü sabit tutulur. Döner kanatlı İHA her yöne burnunu çevirmeden gidebildiği için bu mümkündür;
+  böylece kırıntılar dönüşte de kayıt edildikleri açıyla görünür.
+
 Bu proje yalnızca dönüşün görüntü işlemesini kapsar. Hasar tespitinin kendisi (görüntülerin incelenmesi) kapsam dışıdır.
 
 ## Simülasyon düzeneği
