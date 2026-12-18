@@ -174,7 +174,7 @@ class SimBridge:
     def get_true_pose(self):
         """Simülatörün bildirdiği gerçek konumu döndürür: (x, y, z, yaw).
 
-        YALNIZCA evaluate.py kullanır; görüntü işleme koduna girdi değildir.
+        YALNIZCA değerlendirme içindir (evaluate.py ve *_EVAL_ONLY dosyaları); görüntü işleme koduna girdi değildir.
         """
         t0 = time.time()
         while self._true_pose is None and time.time() - t0 < 5.0:
