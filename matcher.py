@@ -30,7 +30,7 @@ ANGLES = (-15, -10, -5, 0, 5, 10, 15)          # derece
 SCALES = (0.8, 0.9, 1.0, 1.1, 1.2)
 WIDE_ANGLES = tuple(range(-30, 31, 5))          # kayıp kuralı 1. adım: daha geniş arama
 WIDE_SCALES = (0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3)
-MIN_SCORE = 0.60        # en iyi tepe bunun altındaysa güvenilmez
+MIN_SCORE = 0.85        # en iyi tepe bunun altındaysa güvenilmez (ayar rotası: doğru eşleşme >= 0,93, yanlış <= 0,82)
 MIN_MARGIN = 0.10       # en iyi - ikinci tepe farkı bunun altındaysa güvenilmez
 SUPPRESS_FRAC = 0.5     # ikinci tepe ararken bastırılan yarıçap = şablon boyu x bu oran
 

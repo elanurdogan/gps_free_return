@@ -1,0 +1,37 @@
+H2 - crumbs.py testi
+
+[Bölüm A - yatay zincir, ayar rotası 1. bacak, 30 m, 1 m adım, 75 kare]
+parametreler: kırıntı 48 px, merkezi pencere yarıçapı R=24 px, tetik 60 px, Canny 15/45, en düşük kenar yoğunluğu 0.04
+zincir kuralı: 60 + 24 + 24 = 108 < 120 (kısa kenarın yarısı)
+kaydedilen kırıntı: 8 (K0 + 7 yatay), kopma: 0
+seçilen kırıntıların kenar yoğunluğu: 0.165 - 0.324; 75 karede merkezi penceredeki en iyi yoğunluk en düşük 0.144 (düz sayılan kare: 0)
+  K0: kare 0, merkez (176,137), yoğunluk 0.263 - zincirin başı (K0)
+  K1: kare 11, merkez (181,109), yoğunluk 0.316 - tetik: son kırıntı 62 px uzakta -> yeni kırıntı, puan 1.000
+  K2: kare 25, merkez (181,112), yoğunluk 0.324 - tetik: son kırıntı 67 px uzakta -> yeni kırıntı, puan 0.987
+  K3: kare 38, merkez (138,129), yoğunluk 0.165 - tetik: son kırıntı 60 px uzakta -> yeni kırıntı, puan 0.992
+  K4: kare 44, merkez (182,111), yoğunluk 0.234 - tetik: son kırıntı 62 px uzakta -> yeni kırıntı, puan 0.999
+  K5: kare 58, merkez (144,135), yoğunluk 0.301 - tetik: son kırıntı 66 px uzakta -> yeni kırıntı, puan 0.991
+  K6: kare 65, merkez (137,122), yoğunluk 0.266 - tetik: son kırıntı 64 px uzakta -> yeni kırıntı, puan 0.995
+  K7: kare 71, merkez (136,120), yoğunluk 0.239 - tetik: son kırıntı 61 px uzakta -> yeni kırıntı, puan 0.994
+kontrol: her kırıntının kaydedildiği karede bir önceki kırıntı 'bulundu': 7/7
+
+[Bölüm B - düz bölge reddi, 30 m]
+düz çim alanı (-40.0, 100.0): merkezi penceredeki en yüksek kenar yoğunluğu 0.000 -> REDDEDİLDİ (kırıntı alınmadı)
+ev noktası: 0.275 -> kırıntı alındı
+
+[Bölüm C - dikey zincir, ev noktası, 5 m -> 30 m, her adımda irtifa x1,02]
+92 kare, 12 dikey kırıntı (sonuncusu 30 m'deki K0), kopma: 0
+ardışık kırıntı irtifa oranı (alt/üst): 0.820 - 0.853 (hedef ~0.83)
+  V0:  5.00 m (kare 0) - ilk (5 m) kırıntı
+  V1:  5.86 m (kare 8) - ölçek 0.83 <= 0.83: yeni dikey kırıntı
+  V2:  6.86 m (kare 16) - ölçek 0.83 <= 0.83: yeni dikey kırıntı
+  V3:  8.04 m (kare 24) - ölçek 0.83 <= 0.83: yeni dikey kırıntı
+  V4:  9.42 m (kare 32) - ölçek 0.83 <= 0.83: yeni dikey kırıntı
+  V5: 11.04 m (kare 40) - ölçek 0.83 <= 0.83: yeni dikey kırıntı
+  V6: 12.94 m (kare 48) - ölçek 0.83 <= 0.83: yeni dikey kırıntı
+  V7: 15.77 m (kare 58) - ölçek 0.83 <= 0.83: yeni dikey kırıntı
+  V8: 18.47 m (kare 66) - ölçek 0.83 <= 0.83: yeni dikey kırıntı
+  V9: 22.08 m (kare 75) - ölçek 0.83 <= 0.83: yeni dikey kırıntı
+  V10: 26.39 m (kare 84) - ölçek 0.83 <= 0.83: yeni dikey kırıntı
+  V11: 30.00 m (kare 91) - K0 (30 m) kırıntısı
+

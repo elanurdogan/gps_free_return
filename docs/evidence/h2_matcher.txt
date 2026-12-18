@@ -1,6 +1,6 @@
 H2 - matcher.py testi
 
-şablon bankası: 35 şablon (7 açı x 5 ölçek), eşikler: puan >= 0.6, fark >= 0.1
+şablon bankası: 35 şablon (7 açı x 5 ölçek), eşikler: puan >= 0.85, fark >= 0.1
 
 [Bölüm A - ardışık kareler, 30 m, 1 m adım]
 kırıntı: kare 0, merkez (135,100), 48x48 piksel (320x240'ta) = 7.5 m x 7.5 m zemin
@@ -10,7 +10,7 @@ kırıntı görüntüdeyken: 18 kare -> doğru yerde 'bulundu': 18/18
 kırıntı görüntüden çıktıktan sonra: 57 kare -> 'güvenilmez': 55/57
 kenarda kısmen görünürken 3-12 piksel hatayla 'bulundu': kare 19 (3.7 px = 58 cm)
 yanlış kilitlenme (güvenilir dendi ama 12 pikselden, yani 1.9 m'den uzak): 0
-süre: kare başına ortalama 38.5 ms, en çok 43.3 ms (35 şablon)
+süre: kare başına ortalama 59.4 ms, en çok 65.5 ms (35 şablon)
 
 [Bölüm B - burun dönmesi -15..+15 derece, irtifa 25..37,5 m (ölçek 1,2..0,8)]
 doğru yerde 'bulundu': 35/35
