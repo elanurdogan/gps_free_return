@@ -48,7 +48,7 @@ def route_points(wps, frac, step):
     return pts, total
 
 
-def annotate(raw, img, ev, phase, crumb_count, extra=""):
+def annotate(raw, img, ev, phase, chain, extra=""):
     out = draw.base(raw)
     if ev is not None and ev.last_match is not None:
         r = ev.last_match
@@ -56,8 +56,8 @@ def annotate(raw, img, ev, phase, crumb_count, extra=""):
                        f"son kirinti {r.score:.2f}")
     if ev is not None and ev.recorded is not None:
         c = ev.recorded
-        draw.square(out, c.cx, c.cy, cr.SIZE, draw.COL["kayıt"], f"YENI K{c.idx}")
-    draw.header(out, [f"GIDIS - {phase}   kirinti sayisi: {crumb_count}",
+        draw.square(out, c.cx, c.cy, cr.SIZE, draw.COL["kayıt"], f"YENI {chain.label(c)}")
+    draw.header(out, [f"GIDIS - {phase}   kirinti sayisi: {len(chain)}",
                       (ev.note if ev is not None else "") + extra])
     return out
 
@@ -101,13 +101,13 @@ def main():
         if rec is not None:                              # kırıntının zemindeki gerçek yeri (yalnızca şekil/ölçüm)
             mpp = 2 * tz * math.tan(1.3962634 / 2) / cr.W
             gx, gy = tx + (rec.cx - cr.W / 2) * mpp, ty - (rec.cy - cr.H / 2) * mpp
-            print(f"  [{phase}] kare {k:4d}  K{rec.idx:<3d} {ev.note}", flush=True)
+            print(f"  [{phase}] kare {k:4d}  {chain.label(rec):<4s} {ev.note}", flush=True)
         eval_rows.append([k, phase, f"{tx:.3f}", f"{ty:.3f}", f"{tz:.3f}", f"{tyaw:.4f}",
                           rec.idx if rec is not None else "", f"{gx:.3f}" if gx != "" else "",
                           f"{gy:.3f}" if gy != "" else "", int(rec.broken_before) if rec is not None else "",
                           f"{times[-1]:.1f}"])
         if a.show or a.save_frames:
-            vis = annotate(f.image, img, ev, phase, len(chain))
+            vis = annotate(f.image, img, ev, phase, chain)
             if a.show:
                 cv2.imshow("Gidis - asagi bakan kamera", vis)
                 cv2.waitKey(1)

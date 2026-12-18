@@ -79,6 +79,7 @@ class Crumb:
     cx: int                  # kaydedildiği karedeki merkez (yalnızca kayıt/şekil için)
     cy: int
     broken_before: bool = False   # bu kırıntıdan önce zincir koptu mu
+    note_top: bool = False        # dikey zincirin tepesi (K0)
     _bank: list | None = field(default=None, repr=False)
     _vbank: list | None = field(default=None, repr=False)
 
@@ -163,6 +164,13 @@ class CrumbChain:
             self.n_vertical += 1
         return c
 
+    def label(self, c: "Crumb") -> str:
+        """Formdaki adlandırma: dikey zincir V0 (5 m), V1, ...; evin üstündeki 30 m kırıntısı K0;
+        rota boyunca K1, K2, ... (K0 dikey zincirin tepesidir)."""
+        if c.kind == "dikey":
+            return "K0" if c.note_top else f"V{c.idx}"
+        return f"K{c.idx - self.n_vertical + 1}"
+
     def __len__(self):
         return len(self.crumbs)
 
@@ -175,7 +183,7 @@ class CrumbChain:
                             sources=np.stack([c.source for c in self.crumbs]))
         meta = {"n_vertical": self.n_vertical, "size": SIZE, "source": SOURCE,
                 "crumbs": [{"idx": c.idx, "kind": c.kind, "density": round(c.density, 4), "frame_no": c.frame_no,
-                            "cx": c.cx, "cy": c.cy, "broken_before": c.broken_before} for c in self.crumbs]}
+                            "cx": c.cx, "cy": c.cy, "broken_before": c.broken_before, "top": c.note_top} for c in self.crumbs]}
         with open(os.path.join(folder, "crumbs.json"), "w", encoding="utf-8") as fh:
             json.dump(meta, fh, ensure_ascii=False, indent=1)
 
@@ -186,7 +194,7 @@ class CrumbChain:
         src = np.load(os.path.join(folder, "crumbs.npz"))["sources"]
         for m, s in zip(meta["crumbs"], src):
             ch.crumbs.append(Crumb(m["idx"], m["kind"], s, m["density"], m["frame_no"], m["cx"], m["cy"],
-                                   m["broken_before"]))
+                                   m["broken_before"], m.get("top", False)))
         ch.n_vertical = meta["n_vertical"]
         return ch
 
@@ -211,6 +219,7 @@ class VerticalRecorder:
             if cand is None:
                 return RecorderEvent(None, None, "uygun kırıntı yok: dikey kırıntı alınamadı")
             c = self.chain.add(img, cand, "dikey", frame_no)
+            c.note_top = force
             return RecorderEvent(c, None, "K0 (30 m) kırıntısı" if force else "ilk (5 m) kırıntı")
         last = self.chain[-1]
         r = mt.match(img, last.vertical_bank())
