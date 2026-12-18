@@ -1,0 +1,57 @@
+H2 - matcher.py testi
+
+şablon bankası: 35 şablon (7 açı x 5 ölçek), eşikler: puan >= 0.6, fark >= 0.1
+
+[Bölüm A - ardışık kareler, 30 m, 1 m adım]
+kırıntı: kare 0, merkez (135,100), 48x48 piksel (320x240'ta) = 7.5 m x 7.5 m zemin
+kırıntı görüntüdeyken: 18 kare -> doğru yerde 'bulundu': 18/18
+  konum hatası: ortalama 0.36 piksel, en çok 0.62 piksel (= 10 cm)
+  puan: en düşük 0.994, fark (1.-2. tepe) en düşük 0.234
+kırıntı görüntüden çıktıktan sonra: 57 kare -> 'güvenilmez': 55/57
+kenarda kısmen görünürken 3-12 piksel hatayla 'bulundu': kare 19 (3.7 px = 58 cm)
+yanlış kilitlenme (güvenilir dendi ama 12 pikselden, yani 1.9 m'den uzak): 0
+süre: kare başına ortalama 38.5 ms, en çok 43.3 ms (35 şablon)
+
+[Bölüm B - burun dönmesi -15..+15 derece, irtifa 25..37,5 m (ölçek 1,2..0,8)]
+doğru yerde 'bulundu': 35/35
+  açı hatası (bulunan açı = -burun dönmesi): en çok 0 derece
+  ölçek hatası: en çok 0.00
+  konum hatası: ortalama 0.57, en çok 1.24 piksel
+  puan: en düşük 0.990
+
+  yaw-15_z37.5.png: beklenen açı +15, ölçek 0.80 -> bulunan +15, 0.8; puan 0.990, fark 0.235, hata 0.9 px, bulundu
+  yaw-10_z37.5.png: beklenen açı +10, ölçek 0.80 -> bulunan +10, 0.8; puan 0.991, fark 0.231, hata 0.6 px, bulundu
+  yaw-05_z37.5.png: beklenen açı +5, ölçek 0.80 -> bulunan +5, 0.8; puan 0.993, fark 0.228, hata 0.4 px, bulundu
+  yaw+00_z37.5.png: beklenen açı -0, ölçek 0.80 -> bulunan +0, 0.8; puan 0.999, fark 0.231, hata 0.0 px, bulundu
+  yaw+05_z37.5.png: beklenen açı -5, ölçek 0.80 -> bulunan -5, 0.8; puan 0.995, fark 0.224, hata 0.6 px, bulundu
+  yaw+10_z37.5.png: beklenen açı -10, ölçek 0.80 -> bulunan -10, 0.8; puan 0.997, fark 0.231, hata 0.2 px, bulundu
+  yaw+15_z37.5.png: beklenen açı -15, ölçek 0.80 -> bulunan -15, 0.8; puan 0.990, fark 0.243, hata 0.4 px, bulundu
+  yaw-15_z33.3.png: beklenen açı +15, ölçek 0.90 -> bulunan +15, 0.9; puan 0.997, fark 0.253, hata 0.9 px, bulundu
+  yaw-10_z33.3.png: beklenen açı +10, ölçek 0.90 -> bulunan +10, 0.9; puan 0.999, fark 0.248, hata 0.7 px, bulundu
+  yaw-05_z33.3.png: beklenen açı +5, ölçek 0.90 -> bulunan +5, 0.9; puan 1.000, fark 0.237, hata 0.7 px, bulundu
+  yaw+00_z33.3.png: beklenen açı -0, ölçek 0.90 -> bulunan +0, 0.9; puan 0.997, fark 0.233, hata 1.1 px, bulundu
+  yaw+05_z33.3.png: beklenen açı -5, ölçek 0.90 -> bulunan -5, 0.9; puan 1.000, fark 0.236, hata 0.9 px, bulundu
+  yaw+10_z33.3.png: beklenen açı -10, ölçek 0.90 -> bulunan -10, 0.9; puan 0.995, fark 0.242, hata 1.0 px, bulundu
+  yaw+15_z33.3.png: beklenen açı -15, ölçek 0.90 -> bulunan -15, 0.9; puan 0.998, fark 0.265, hata 0.5 px, bulundu
+  yaw-15_z30.0.png: beklenen açı +15, ölçek 1.00 -> bulunan +15, 1.0; puan 0.999, fark 0.247, hata 0.4 px, bulundu
+  yaw-10_z30.0.png: beklenen açı +10, ölçek 1.00 -> bulunan +10, 1.0; puan 0.995, fark 0.237, hata 0.4 px, bulundu
+  yaw-05_z30.0.png: beklenen açı +5, ölçek 1.00 -> bulunan +5, 1.0; puan 0.996, fark 0.237, hata 0.4 px, bulundu
+  yaw+00_z30.0.png: beklenen açı -0, ölçek 1.00 -> bulunan +0, 1.0; puan 1.000, fark 0.241, hata 0.0 px, bulundu
+  yaw+05_z30.0.png: beklenen açı -5, ölçek 1.00 -> bulunan -5, 1.0; puan 0.999, fark 0.238, hata 0.2 px, bulundu
+  yaw+10_z30.0.png: beklenen açı -10, ölçek 1.00 -> bulunan -10, 1.0; puan 0.998, fark 0.250, hata 0.2 px, bulundu
+  yaw+15_z30.0.png: beklenen açı -15, ölçek 1.00 -> bulunan -15, 1.0; puan 0.997, fark 0.269, hata 0.2 px, bulundu
+  yaw-15_z27.3.png: beklenen açı +15, ölçek 1.10 -> bulunan +15, 1.1; puan 0.998, fark 0.243, hata 1.0 px, bulundu
+  yaw-10_z27.3.png: beklenen açı +10, ölçek 1.10 -> bulunan +10, 1.1; puan 0.998, fark 0.237, hata 0.5 px, bulundu
+  yaw-05_z27.3.png: beklenen açı +5, ölçek 1.10 -> bulunan +5, 1.1; puan 0.994, fark 0.246, hata 0.8 px, bulundu
+  yaw+00_z27.3.png: beklenen açı -0, ölçek 1.10 -> bulunan +0, 1.1; puan 0.996, fark 0.248, hata 1.1 px, bulundu
+  yaw+05_z27.3.png: beklenen açı -5, ölçek 1.10 -> bulunan -5, 1.1; puan 0.995, fark 0.254, hata 1.2 px, bulundu
+  yaw+10_z27.3.png: beklenen açı -10, ölçek 1.10 -> bulunan -10, 1.1; puan 0.996, fark 0.270, hata 1.2 px, bulundu
+  yaw+15_z27.3.png: beklenen açı -15, ölçek 1.10 -> bulunan -15, 1.1; puan 0.998, fark 0.293, hata 0.9 px, bulundu
+  yaw-15_z25.0.png: beklenen açı +15, ölçek 1.20 -> bulunan +15, 1.2; puan 0.995, fark 0.299, hata 0.6 px, bulundu
+  yaw-10_z25.0.png: beklenen açı +10, ölçek 1.20 -> bulunan +10, 1.2; puan 0.994, fark 0.272, hata 0.5 px, bulundu
+  yaw-05_z25.0.png: beklenen açı +5, ölçek 1.20 -> bulunan +5, 1.2; puan 0.997, fark 0.255, hata 0.3 px, bulundu
+  yaw+00_z25.0.png: beklenen açı -0, ölçek 1.20 -> bulunan +0, 1.2; puan 0.998, fark 0.251, hata 0.0 px, bulundu
+  yaw+05_z25.0.png: beklenen açı -5, ölçek 1.20 -> bulunan -5, 1.2; puan 0.995, fark 0.248, hata 0.6 px, bulundu
+  yaw+10_z25.0.png: beklenen açı -10, ölçek 1.20 -> bulunan -10, 1.2; puan 0.994, fark 0.261, hata 0.4 px, bulundu
+  yaw+15_z25.0.png: beklenen açı -15, ölçek 1.20 -> bulunan -15, 1.2; puan 0.997, fark 0.286, hata 0.2 px, bulundu
+
