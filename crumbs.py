@@ -82,6 +82,7 @@ class Crumb:
     note_top: bool = False        # dikey zincirin tepesi (K0)
     _bank: list | None = field(default=None, repr=False)
     _vbank: list | None = field(default=None, repr=False)
+    _wbank: list | None = field(default=None, repr=False)     # kayıp kuralı: geniş arama bankası
 
     @property
     def patch(self) -> np.ndarray:

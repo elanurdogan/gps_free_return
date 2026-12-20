@@ -1,6 +1,6 @@
 """Bir koşunun şeklini çizer (yalnızca rapor için; gerçek konum *_EVAL_ONLY dosyalarından okunur).
 
-Kullanım: python3 tools/plot_run.py data/runs/ayar [çıktı.png]
+Kullanım: python3 tools/plot_run.py data/runs/ayar [çıktı.png] [tohum]
 Gidiş: rota, gidiş yolu ve kırıntıların zemindeki yerleri. Dönüş yapıldıysa (return_EVAL_ONLY.csv) dönüş yolu da çizilir.
 """
 import csv
@@ -37,15 +37,23 @@ def main():
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(run, "harita.png")
     cfg = yaml.safe_load(open(os.path.join(ROOT, "config", "routes.yaml"), encoding="utf-8"))
     st = json.load(open(os.path.join(run, "start_EVAL_ONLY.json")))
-    rows = list(csv.DictReader(open(os.path.join(run, "outbound_EVAL_ONLY.csv"))))
+    rows = list(csv.DictReader(open(os.path.join(run, "outbound_EVAL_ONLY.csv"), encoding="utf-8")))
     path = np.array([[float(r["true_x"]), float(r["true_y"])] for r in rows if r["phase"] == "rota"])
     cr = [(int(r["crumb"]), float(r["crumb_ground_x"]), float(r["crumb_ground_y"]), r["phase"],
            r["broken_before"] == "1") for r in rows if r["crumb"] != ""]
+    dp = os.path.join(run, "dropped.json")
+    dropped = set(json.load(open(dp))) if os.path.exists(dp) else set()
+    gone = [c for c in cr if c[0] in dropped]
+    cr = [c for c in cr if c[0] not in dropped]
     ret = None
-    rp = os.path.join(run, "return_EVAL_ONLY.csv")
-    if os.path.exists(rp):
-        rr = list(csv.DictReader(open(rp)))
+    seed = sys.argv[3] if len(sys.argv) > 3 else None
+    rp = os.path.join(run, f"return_EVAL_ONLY_s{seed}.csv")
+    lost_pt = None
+    if seed and os.path.exists(rp):
+        rr = list(csv.DictReader(open(rp, encoding="utf-8")))
         ret = np.array([[float(r["true_x"]), float(r["true_y"])] for r in rr])
+        if rr[-1]["status"] == "kayıp":
+            lost_pt = ret[-1]
     wps = np.asarray(cfg["routes"][st["route"]]["waypoints"], float)
     allp = np.vstack([wps, path] + ([ret] if ret is not None else []))
     pad = 35
@@ -66,11 +74,17 @@ def main():
             ls="none", label=f"yatay kırıntılar ({len(hx)})")
     ax.plot([c[1] for c in vx], [c[2] for c in vx], "o", ms=4, mfc="#1f5fbf", mec="white", mew=0.7,
             ls="none", label=f"dikey kırıntılar ({len(vx)}, 5→30 m)")
+    if gone:
+        ax.plot([c[1] for c in gone], [c[2] for c in gone], "s", ms=6, mfc="#888888", mec="white", mew=0.9,
+                ls="none", label=f"test için silinen kırıntılar ({len(gone)})")
     for c in cr:
         if c[4]:
             ax.plot(c[1], c[2], "x", ms=9, color="yellow", mew=2)
     if ret is not None:
-        ax.plot(ret[:, 0], ret[:, 1], color="#3cf0ff", lw=1.6, path_effects=st_, label="dönüş (görüntüyle)")
+        ax.plot(ret[:, 0], ret[:, 1], color="#3cf0ff", lw=1.6, path_effects=st_,
+                label=f"dönüş (yalnızca yön okuyla, tohum {seed})")
+    if lost_pt is not None:
+        ax.plot(*lost_pt, "o", ms=11, mfc="none", mec="#ff3030", mew=2.2, label="\"kayıp\" kesinleşti")
     ax.plot(cfg["home"]["x"], cfg["home"]["y"], "*", ms=15, mfc="white", mec="black", label="ev (K0)")
     ax.plot(st["x"], st["y"], "X", ms=10, mfc="#ff8c00", mec="black", label="GPS kaybı noktası")
     ax.set_xlim(xmin, xmax); ax.set_ylim(ymin, ymax)
