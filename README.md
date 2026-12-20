@@ -10,7 +10,8 @@ GPS kullanılamadığında döner kanatlı bir İHA'nın **yalnızca aşağı ba
 kalkış noktasına dönmesi ve 5 m'ye kadar alçalması. GPS, harita, işaret ve eğitim kullanılmaz.
 
 * **Gidiş:** Görüntü merkezine yakın bölgeden ayırt edici küçük parçalar ("kırıntı") kesilip kaydedilir.
-* **Dönüş:** Kırıntılar ters sırayla aranır. Kırıntı görüntü merkezine getirildiğinde İHA yine o yerin üstündedir.
+* **Dönüş:** Kırıntılar ters sırayla aranır. Kırıntı, gidişte kaydedildiği görüntü konumuna getirildiğinde İHA yine
+  kırıntının kaydedildiği yerin üstündedir.
   Koordinat, hız ya da yükseklik hesaplanmaz; her karede yalnızca "aradığım parça bu karenin neresinde?" sorusu cevaplanır.
 * **Burun dönmez:** Kamera gövdeye sabit olduğu için görüntüdeki yön oku doğrudan gövdeye göre gidilecek yönü verir.
 
@@ -104,7 +105,33 @@ python3 tools/test_camera.py         # Python'dan kamera konusuna abone olup tek
 python3 sim_bridge.py                # modeli taşıma + kare kaydetme denemesi (data/bridge_test_*.png)
 python3 tools/demo_motion.py         # ayar rotasının ilk bölümünde 30 m'de 1 m adımlarla ilerleyip kare kaydeder
 python3 tools/make_evidence.py       # docs/evidence/ altındaki şekiller ve measurements.txt
+
+# H2 - ön işleme, eşleştirme ve gidiş kaydı
+python3 tools/test_preprocess.py     # koşullu gama testi (docs/evidence/h2_preprocess.png, h2_gamma_list.txt)
+python3 tools/capture_variations.py  # burun -15..+15°, irtifa 25..37,5 m kareleri (Gazebo açık olmalı)
+python3 tools/test_matcher.py        # elle seçilen kırıntının aranması (h2_matcher.png/.txt)
+python3 tools/test_crumbs.py         # kırıntı seçimi, düz bölge reddi, dikey/yatay zincir (h2_crumbs_*)
+python3 run_outbound.py --route ayar --show          # gidiş: dikey + yatay kırıntı zinciri -> data/runs/ayar/
+
+# H3 - kapalı döngü dönüş
+python3 run_return.py --run data/runs/ayar --seed 11 --show   # yalnızca yön okuyla dönüş, 5 m, görüntüsüz iniş
+python3 tools/plot_run.py data/runs/ayar harita.png 11        # dönüş haritası (gerçek konum yalnızca şekil için)
+python3 tools/make_broken_chain.py data/runs/ayar data/runs/ayar_kopuk 14 15 16   # kayıp kuralı testi için kopuk zincir
 ```
+
+### Dönüş kuralları (`homing.py`)
+
+| Durum | Ne zaman | Hareket |
+|---|---|---|
+| `bulundu` | Hedef kırıntı güvenilir bulundu (puan ≥ 0,85, iki tepe farkı ≥ 0,10) | Ok yönünde, oka orantılı adım (en çok 1 m) |
+| `güvenilmez` | Puan düşük ya da iki tepe yakın | Hareket yok |
+| `kayıp` | 3 ardışık güvenilmez kareden sonra: geniş arama (±30°, 0,7-1,3) → son ulaşılan kırıntıya ortalanma → 45 kare bekleme | Yalnızca son ulaşılan kırıntının üstünde kalmak için |
+| `alçalıyor` | K0'a ulaşıldı; dikey zincir izleniyor, kırıntı ~1,2 kat büyüyünce bir alttakine geçilir | Ortalanırken irtifa x0,98 |
+| `eve ulaşıldı` | V0 (5 m) son 15 karenin ortalamasında kayıt yerinde (±4 piksel) | Görüntüsüz dikey iniş |
+
+Ok = kırıntının bu karede bulunduğu yer − gidişte kaydedildiği görüntü konumu (piksel; metreye çevrilmez).
+Dönüşteki sapmalar (`run_return.py`): rüzgâr her karede ±0,3 m (birikir), burun ±2° ve irtifa ±0,3 m (birikmez).
+Gerçek konum yalnızca `*_EVAL_ONLY` dosyalarına yazılır; görüntü işleme koduna girdi değildir.
 
 ## Depo yapısı
 
@@ -115,10 +142,16 @@ models/quad_down_cam/     aşağı bakan kameralı quadcopter
 models/house_*_pbr/       Fuel House 1/2 (CC0), malzemesi Harmonic için PBR'ye çevrilmiş kopya
 media/                    ortofoto dokusu, düz çim dokusu
 sim_bridge.py             Gazebo ile TEK iletişim noktası (get_frame, set_pose, step_move, get_true_pose, save_frame, set_lighting)
-preprocess.py, crumbs.py, matcher.py, run_outbound.py   2. hafta
-homing.py, run_return.py                                3. hafta
-evaluate.py                                             4. hafta
-tools/                    start_sim.sh, test_camera.py, demo_motion.py, make_evidence.py, fetch_orthophoto.py, make_light_variant.py
+preprocess.py             gri ton, 320x240, Gauss, histogram analizi, koşullu gama (H2)
+matcher.py                TM_CCOEFF_NORMED, 7 açı x 5 ölçek, iki tepe belirsizlik kontrolü (H2)
+crumbs.py                 Canny kenar yoğunluğuyla kırıntı seçimi, düz bölge reddi, dikey/yatay zincir (H2)
+run_outbound.py           gidiş uçuşu ve kırıntı kaydı (H2)
+homing.py                 dönüş mantığı: yön oku, alçalma, belirsizlik, kayıp kuralı (H3)
+run_return.py             kapalı döngü dönüş, sapmalar, görüntüsüz son iniş (H3)
+draw.py                   karelere kutu, ok, kırıntı adı, puan ve durum çizimi
+evaluate.py               4. hafta
+tools/                    start_sim.sh, test_*.py, capture_variations.py, plot_run.py, make_broken_chain.py,
+                          demo_motion.py, make_evidence.py, fetch_orthophoto.py, make_light_variant.py
 docs/evidence/            rapor şekilleri ve ölçümler
 ```
 
@@ -129,7 +162,7 @@ docs/evidence/            rapor şekilleri ve ölçümler
 | `get_frame()` | Son kamera karesi, numpy BGR, 480 x 640 x 3 |
 | `set_pose(x, y, z, yaw)` | `/world/test_world/set_pose/blocking` ile modeli taşır; ardından zaman damgası servis yanıtından sonra olan kareyi bekler (eski kare dönmez) |
 | `step_move(dx, dy, dz, dyaw=0, frame="world"/"body")` | Komut edilen konuma göre küçük adım. Bu iç durum yalnızca hareketi uygulamak içindir; görüntü işleme koduna verilmez |
-| `get_true_pose()` | Simülatörün gerçek konumu. **YALNIZCA evaluate.py kullanır; görüntü işleme koduna girdi değildir.** |
+| `get_true_pose()` | Simülatörün gerçek konumu. **Yalnızca değerlendirme (`*_EVAL_ONLY` dosyaları, evaluate.py) içindir; görüntü işleme koduna girdi değildir.** |
 | `save_frame(path)` | Son kareyi diske yazar |
 | `set_lighting(sun_direction, diffuse, specular)` | Güneşin yönünü ve şiddetini çalışma sırasında değiştirir (`/world/test_world/light_config`) |
 
